@@ -64,7 +64,7 @@ const Utilisateurs = () => {
   return (
     <div className="page">
       <h2>Utilisateurs</h2>
-      <p className="page__intro">Gestion des comptes et des rôles — réservé à l’administrateur (CDC F8).</p>
+    
 
       {error ? <div className="alert alert-error" role="alert">{error}</div> : null}
 

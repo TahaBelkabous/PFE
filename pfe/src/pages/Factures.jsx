@@ -103,7 +103,6 @@ const Factures = () => {
     return (
       <div className="page">
         <h2>Factures</h2>
-        <p className="page__intro">La facturation est réservée à l’administrateur et à la secrétaire (CDC F6).</p>
       </div>
     );
   }

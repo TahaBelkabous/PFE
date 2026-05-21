@@ -136,12 +136,7 @@ const RendezVous = () => {
   return (
     <div className="page">
       <h2>Rendez-vous</h2>
-      <p className="page__intro">
-        {canEdit
-          ? 'Planification avec contrôle de conflit (même médecin / même date / même heure). Statuts : planifié, annulé, terminé (CDC F4).'
-          : 'Consultation de votre planning (rôle médecin).'}
-      </p>
-
+      
       {error ? <div className="alert alert-error" role="alert">{error}</div> : null}
       {canEdit && (noPatients || noMedecins) ? (
         <div className="alert alert-error" role="status">

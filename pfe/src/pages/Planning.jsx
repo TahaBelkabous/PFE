@@ -51,7 +51,7 @@ const Planning = () => {
   return (
     <div className="page">
       <h2>Planning</h2>
-      <p className="page__intro">Filtres par médecin et par date (CDC F7).</p>
+      
 
       {error ? <div className="alert alert-error" role="alert">{error}</div> : null}
 

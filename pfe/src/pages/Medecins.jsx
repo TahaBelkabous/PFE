@@ -104,12 +104,6 @@ const Medecins = () => {
   return (
     <div className="page">
       <h2>Médecins</h2>
-      <p className="page__intro">
-        {canEdit
-          ? 'Profils médecins (CDC F3) : nom, spécialité, téléphone, horaires, liaison compte utilisateur.'
-          : 'Liste des médecins (réservé à l’admin pour la modification).'}
-      </p>
-
       {error ? <div className="alert alert-error" role="alert">{error}</div> : null}
 
       {canEdit ? (

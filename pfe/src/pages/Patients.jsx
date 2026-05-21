@@ -97,9 +97,7 @@ const Patients = () => {
   return (
     <div className="page">
       <h2>Patients</h2>
-      <p className="page__intro">
-        Recherche par nom ou téléphone (CDC F2). Dossier médical créé automatiquement à l’enregistrement.
-      </p>
+      
 
       {error ? <div className="alert alert-error" role="alert">{error}</div> : null}
 

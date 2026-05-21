@@ -74,9 +74,6 @@ const DossierMedical = () => {
         <Link to="/patients">← Patients</Link>
       </p>
       <h2>Dossier médical — {patientLabel}</h2>
-      <p className="page__intro">
-        Consultation et mise à jour (CDC F5). Le dossier n’est pas supprimable depuis l’application.
-      </p>
 
       {error ? <div className="alert alert-error" role="alert">{error}</div> : null}
 
