@@ -12,7 +12,8 @@ import Planning from './pages/Planning';
 import DossierMedical from './pages/DossierMedical';
 import Utilisateurs from './pages/Utilisateurs';
 import Navbar from './components/Navbar';
-import { canManageUsers } from './utils/roles';
+import { canManageUsers, canManageFacturation } from './utils/roles';
+import AccessDenied from './components/AccessDenied';
 
 const CatchAll = () => {
   const { token, bootstrapping } = useAuth();
@@ -26,7 +27,26 @@ const AdminRoute = ({ children }) => {
   const { user, bootstrapping } = useAuth();
   if (bootstrapping) return <Spinner />;
   if (!canManageUsers(user?.role)) {
-    return <Navigate to="/dashboard" replace />;
+    return (
+      <AccessDenied
+        title="Utilisateurs"
+        message="Seul l’administrateur peut gérer les comptes utilisateurs."
+      />
+    );
+  }
+  return children;
+};
+
+const FacturationRoute = ({ children }) => {
+  const { user, bootstrapping } = useAuth();
+  if (bootstrapping) return <Spinner />;
+  if (!canManageFacturation(user?.role)) {
+    return (
+      <AccessDenied
+        title="Factures"
+        message="Seuls l’administrateur et la secrétaire peuvent accéder à la facturation."
+      />
+    );
   }
   return children;
 };
@@ -50,7 +70,14 @@ const App = () => {
           <Route path="patients" element={<Patients />} />
           <Route path="medecins" element={<Medecins />} />
           <Route path="rendez-vous" element={<RendezVous />} />
-          <Route path="factures" element={<Factures />} />
+          <Route
+            path="factures"
+            element={(
+              <FacturationRoute>
+                <Factures />
+              </FacturationRoute>
+            )}
+          />
           <Route path="planning" element={<Planning />} />
           <Route path="dossiers/:patientId" element={<DossierMedical />} />
           <Route

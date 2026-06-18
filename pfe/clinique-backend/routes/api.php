@@ -14,13 +14,14 @@ use Illuminate\Support\Facades\Route;
 Route::post('/login', [AuthController::class, 'login']);
 
 Route::middleware('auth:sanctum')->group(function () {
-    Route::get('/user', fn (Request $request) => $request->user());
+    Route::get('/user', [AuthController::class, 'me']);
     Route::post('/logout', [AuthController::class, 'logout']);
 
     Route::apiResource('patients', PatientController::class);
     Route::apiResource('medecins', MedecinController::class);
     Route::apiResource('rendez-vous', RendezVousController::class)
         ->parameters(['rendez-vous' => 'rendez_vous']);
+    Route::get('/factures/{facture}/pdf', [FactureController::class, 'pdf']);
     Route::apiResource('factures', FactureController::class);
 
     Route::get('/dossiers/{patient}', [DossierMedicalController::class, 'show']);

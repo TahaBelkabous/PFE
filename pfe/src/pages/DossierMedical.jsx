@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import api from '../api/axios';
+import AccessDenied from '../components/AccessDenied';
 import Spinner from '../components/Spinner';
 
 const DossierMedical = () => {
@@ -11,10 +12,12 @@ const DossierMedical = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [forbidden, setForbidden] = useState(false);
 
-  const load = async () => {
+  const load = async (showSpinner = true) => {
     setError('');
-    setLoading(true);
+    setForbidden(false);
+    if (showSpinner) setLoading(true);
     try {
       const [dRes, pRes] = await Promise.all([
         api.get(`/dossiers/${patientId}`),
@@ -28,11 +31,15 @@ const DossierMedical = () => {
         antecedents: dRes.data.antecedents || '',
         notes: dRes.data.notes || '',
       });
-    } catch {
-      setError('Impossible de charger le dossier (droits ou patient inexistant).');
+    } catch (err) {
+      if (err.response?.status === 403) {
+        setForbidden(true);
+      } else {
+        setError('Impossible de charger le dossier (patient inexistant ou erreur serveur).');
+      }
       setDossier(null);
     } finally {
-      setLoading(false);
+      if (showSpinner) setLoading(false);
     }
   };
 
@@ -46,7 +53,7 @@ const DossierMedical = () => {
     setSaving(true);
     try {
       await api.put(`/dossiers/${patientId}`, form);
-      await load();
+      await load(false);
     } catch {
       setError('Enregistrement refusé.');
     } finally {
@@ -56,6 +63,17 @@ const DossierMedical = () => {
 
   if (loading) {
     return <Spinner label="Chargement du dossier médical…" />;
+  }
+
+  if (forbidden) {
+    return (
+      <AccessDenied
+        title="Dossier médical"
+        message="Vous n’avez pas accès à ce dossier. Un médecin ne peut consulter que les dossiers de ses propres patients."
+        backTo="/patients"
+        backLabel="Retour aux patients"
+      />
+    );
   }
 
   if (!dossier) {

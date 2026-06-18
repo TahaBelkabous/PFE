@@ -384,6 +384,30 @@ a:hover {
   border: 1px solid rgba(15, 118, 110, 0.25);
 }
 
+.alert-warn {
+  background: rgba(202, 138, 4, 0.12);
+  color: #854d0e;
+  border: 1px solid rgba(202, 138, 4, 0.3);
+}
+
+.access-denied {
+  max-width: 32rem;
+  text-align: center;
+  padding: 1.5rem;
+}
+
+.access-denied__title {
+  margin: 0 0 0.5rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--danger);
+}
+
+.access-denied__message {
+  margin: 0 0 1rem;
+  color: var(--text-muted);
+}
+
 .badge {
   display: inline-block;
   padding: 0.2rem 0.5rem;
@@ -449,6 +473,30 @@ a:hover {
 }
 .stat-card--f .stat-card__value {
   color: #9d174d;
+}
+
+.dashboard-sections {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 1.5rem;
+}
+
+.dashboard-section__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.dashboard-section__head .card__title {
+  margin: 0;
+}
+
+.dashboard-section__summary {
+  margin: 0 0 0.75rem;
+  font-size: 0.9rem;
+  color: var(--text-muted);
 }
 
 /* ----- Login ----- */

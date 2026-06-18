@@ -35,8 +35,9 @@ const Factures = () => {
   };
 
   useEffect(() => {
+    if (!canEdit) return;
     fetchAll();
-  }, []);
+  }, [canEdit]);
 
   const rdvSansFacture = useMemo(() => {
     const ids = new Set(factures.map((f) => f.rendez_vous_id));
@@ -83,6 +84,21 @@ const Factures = () => {
     }
   };
 
+  const handleDownloadPdf = async (id) => {
+    setError('');
+    try {
+      const res = await api.get(`/factures/${id}/pdf`, { responseType: 'blob' });
+      const url = window.URL.createObjectURL(new Blob([res.data], { type: 'application/pdf' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `facture-${id}.pdf`;
+      link.click();
+      window.URL.revokeObjectURL(url);
+    } catch {
+      setError('Impossible de générer le PDF.');
+    }
+  };
+
   const handleDelete = async (id) => {
     if (!canEdit) return;
     if (!confirm('Supprimer cette facture ?')) return;
@@ -99,14 +115,6 @@ const Factures = () => {
     return <Spinner label="Chargement…" />;
   }
 
-  if (!canEdit) {
-    return (
-      <div className="page">
-        <h2>Factures</h2>
-      </div>
-    );
-  }
-
   const badgeClass = (etat) => {
     if (etat === 'payée') return 'badge badge--ok';
     if (etat === 'partiellement payée') return 'badge badge--warn';
@@ -116,10 +124,7 @@ const Factures = () => {
   return (
     <div className="page">
       <h2>Factures &amp; paiements</h2>
-      <p className="page__intro">
-        Facture liée à un rendez-vous (CDC F6). Paiements multiples ; état : non payée, partiellement payée, payée.
-      </p>
-
+    
       {error ? <div className="alert alert-error" role="alert">{error}</div> : null}
 
       <div className="card">
@@ -257,6 +262,8 @@ const Factures = () => {
                     )}
                   </td>
                   <td>
+                    <button type="button" className="btn btn-secondary btn-sm" onClick={() => handleDownloadPdf(f.id)}>PDF</button>
+                    {' '}
                     <button type="button" className="btn btn-danger btn-sm" onClick={() => handleDelete(f.id)}>Supprimer</button>
                   </td>
                 </tr>

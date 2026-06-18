@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Facture;
 use App\Models\RendezVous;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -81,6 +82,20 @@ class FactureController extends Controller
         $facture->delete();
 
         return response()->json(null, 204);
+    }
+
+    public function pdf(Request $request, Facture $facture)
+    {
+        if ($deny = $this->denyUnlessSecretaireOrAdmin($request)) {
+            return $deny;
+        }
+
+        $facture->load(['patient', 'rendezVous.medecin', 'paiements']);
+
+        $filename = 'facture-'.$facture->id.'.pdf';
+
+        return Pdf::loadView('factures.pdf', compact('facture'))
+            ->download($filename);
     }
 
     private function denyUnlessSecretaireOrAdmin(Request $request): ?\Illuminate\Http\JsonResponse

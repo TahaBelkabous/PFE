@@ -2,14 +2,26 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\AuthorizesPatientAccess;
+use App\Models\Medecin;
 use App\Models\Patient;
 use Illuminate\Http\Request;
 
 class PatientController extends Controller
 {
+    use AuthorizesPatientAccess;
+
     public function index(Request $request)
     {
-        $query = Patient::query()->with('dossierMedical')->orderBy('nom')->orderBy('prenom');
+        $query = Patient::query()->orderBy('nom')->orderBy('prenom');
+
+        if ($request->user()->role === 'medecin') {
+            $mid = Medecin::where('user_id', $request->user()->id)->value('id');
+            if (! $mid) {
+                return collect();
+            }
+            $query->whereHas('rendezVous', fn ($q) => $q->where('medecin_id', $mid));
+        }
 
         if ($search = $request->query('q')) {
             $term = '%'.$search.'%';
@@ -37,12 +49,16 @@ class PatientController extends Controller
             'adresse' => 'nullable|string|max:500',
         ]);
 
-        return Patient::create($data)->load('dossierMedical');
+        return Patient::create($data);
     }
 
-    public function show(Patient $patient)
+    public function show(Request $request, Patient $patient)
     {
-        return $patient->load('dossierMedical');
+        if ($deny = $this->denyUnlessCanAccessPatient($request, $patient)) {
+            return $deny;
+        }
+
+        return $patient;
     }
 
     public function update(Request $request, Patient $patient)
@@ -61,7 +77,7 @@ class PatientController extends Controller
 
         $patient->update($data);
 
-        return $patient->fresh()->load('dossierMedical');
+        return $patient->fresh();
     }
 
     public function destroy(Request $request, Patient $patient)

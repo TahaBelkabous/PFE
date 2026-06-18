@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Guide de révision — PFE Gestion Clinique</title>
+  <style>
+    @page { margin: 2cm; size: A4; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Calibri, Arial, sans-serif;
+      font-size: 11pt;
+      line-height: 1.5;
+      color: #1a1a1a;
+      max-width: 18cm;
+      margin: 0 auto;
+      padding: 1.5cm;
+    }
+    h1 {
+      font-size: 22pt;
+      color: #0f766e;
+      border-bottom: 3px solid #0f766e;
+      padding-bottom: 0.3em;
+      margin-top: 0;
+    }
+    h2 {
+      font-size: 14pt;
+      color: #0d5c56;
+      margin-top: 1.8em;
+      page-break-after: avoid;
+      border-left: 4px solid #0f766e;
+      padding-left: 0.5em;
+    }
+    h3 { font-size: 12pt; color: #333; margin-top: 1.2em; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1em 0;
+      font-size: 10pt;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 0.4em 0.6em;
+      text-align: left;
+    }
+    th { background: #eef3f1; font-weight: 600; }
+    tr:nth-child(even) { background: #f9fafb; }
+    code, pre {
+      font-family: Consolas, 'Courier New', monospace;
+      font-size: 9pt;
+      background: #f4f4f4;
+    }
+    pre {
+      padding: 0.8em;
+      border-radius: 4px;
+      overflow-x: auto;
+      border: 1px solid #ddd;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .cover {
+      text-align: center;
+      padding: 3cm 0;
+      page-break-after: always;
+    }
+    .cover h1 { border: none; font-size: 28pt; }
+    .cover p { font-size: 13pt; color: #555; }
+    .toc { page-break-after: always; }
+    .toc ul { list-style: none; padding: 0; }
+    .toc li { padding: 0.3em 0; border-bottom: 1px dotted #ccc; }
+    .toc a { color: #0f766e; text-decoration: none; }
+    .box {
+      background: #eef3f1;
+      border: 1px solid #c9d9d4;
+      border-radius: 6px;
+      padding: 1em;
+      margin: 1em 0;
+    }
+    .warn { background: #fef9c3; border-color: #ca8a04; }
+    .diagram {
+      font-family: Consolas, monospace;
+      font-size: 8.5pt;
+      background: #fff;
+      border: 1px solid #bbb;
+      padding: 1em;
+      line-height: 1.35;
+    }
+    ul, ol { margin: 0.5em 0; padding-left: 1.5em; }
+    li { margin: 0.25em 0; }
+    .page-break { page-break-before: always; }
+    .checklist { list-style: none; padding: 0; }
+    .checklist li::before { content: "☐ "; }
+    footer {
+      margin-top: 2em;
+      font-size: 9pt;
+      color: #888;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<div class="cover">
+  <h1>Gestion Clinique</h1>
+  <p><strong>Guide de révision — Projet de Fin d'Études</strong></p>
+  <p>React · Laravel · MySQL · phpMyAdmin</p>
+  <p>Script de démo · Architecture · Code · Q&amp;A jury</p>
+  <p style="margin-top: 2em; font-size: 11pt;">Juin 2026</p>
+</div>
+
+<div class="toc">
+  <h2>Table des matières</h2>
+  <ul>
+    <li>1. Résumé du projet</li>
+    <li>2. Technologies utilisées</li>
+    <li>3. Architecture globale</li>
+    <li>4. Base de données</li>
+    <li>5. Rôles et permissions</li>
+    <li>6. Script de démo (5 minutes)</li>
+    <li>7. Explication du code</li>
+    <li>8. Flux métier : facturation</li>
+    <li>9. Sécurité</li>
+    <li>10. Comptes de test</li>
+    <li>11. Démarrage de l'application</li>
+    <li>12. Questions du jury</li>
+    <li>13. Limites et évolutions</li>
+    <li>14. Checklist avant soutenance</li>
+  </ul>
+</div>
+
+<h2>1. Résumé du projet</h2>
+<p>Application web de <strong>gestion de clinique médicale</strong> permettant de gérer :</p>
+<ul>
+  <li>Les <strong>patients</strong> et leurs dossiers médicaux</li>
+  <li>Les <strong>médecins</strong> et leurs spécialités</li>
+  <li>Les <strong>rendez-vous</strong> (planning)</li>
+  <li>La <strong>facturation</strong> et les <strong>paiements</strong> (avec export PDF)</li>
+  <li>Les <strong>utilisateurs</strong> et leurs rôles (admin, secrétaire, médecin)</li>
+</ul>
+<p>L'application suit une architecture <strong>3 tiers</strong> : interface React, API REST Laravel, base MySQL.</p>
+
+<h2>2. Technologies utilisées</h2>
+<table>
+  <tr><th>Couche</th><th>Technologie</th><th>Rôle</th></tr>
+  <tr><td>Frontend</td><td>React + Vite</td><td>Interface utilisateur, routing, formulaires</td></tr>
+  <tr><td>HTTP</td><td>Axios</td><td>Communication avec l'API</td></tr>
+  <tr><td>Backend</td><td>Laravel 12</td><td>API REST, validation, authentification</td></tr>
+  <tr><td>Auth</td><td>Laravel Sanctum</td><td>Tokens Bearer pour sécuriser l'API</td></tr>
+  <tr><td>ORM</td><td>Eloquent</td><td>Accès aux données (Models)</td></tr>
+  <tr><td>Base</td><td>MySQL (XAMPP)</td><td>Stockage persistant des données</td></tr>
+  <tr><td>Admin BDD</td><td>phpMyAdmin</td><td>Visualisation / gestion de la base</td></tr>
+  <tr><td>PDF</td><td>DomPDF</td><td>Génération des factures PDF</td></tr>
+</table>
+
+<h2>3. Architecture globale</h2>
+<div class="diagram">
+┌─────────────────────────────────────────────────────────────┐
+│  FRONTEND — React (localhost:5173)                          │
+│  Pages · AuthContext · Axios · roles.js                       │
+└──────────────────────────┬──────────────────────────────────┘
+                           │ HTTP + Bearer Token
+                           ▼
+┌─────────────────────────────────────────────────────────────┐
+│  BACKEND — Laravel API (localhost:8000/api)                 │
+│  routes/api.php · Controllers · Models · Sanctum            │
+└──────────────────────────┬──────────────────────────────────┘
+                           │ SQL (PDO)
+                           ▼
+┌─────────────────────────────────────────────────────────────┐
+│  BASE DE DONNÉES — MySQL (base « clinique »)                │
+│  phpMyAdmin : localhost/phpmyadmin                          │
+└─────────────────────────────────────────────────────────────┘
+</div>
+
+<h3>Structure des dossiers</h3>
+<pre>PFe/pfe/
+├── src/                      ← Frontend React
+│   ├── pages/                ← Dashboard, Patients, Factures…
+│   ├── components/           ← Navbar, Spinner, AccessDenied
+│   ├── context/AuthContext   ← Session utilisateur
+│   ├── api/axios.js          ← Client HTTP
+│   └── utils/roles.js        ← Permissions frontend
+└── clinique-backend/         ← Backend Laravel
+    ├── routes/api.php        ← Routes API
+    ├── app/Http/Controllers/ ← Logique métier
+    ├── app/Models/           ← Tables (Eloquent)
+    └── database/migrations/  ← Schéma MySQL</pre>
+
+<h2>4. Base de données</h2>
+<p>Base MySQL : <strong>clinique</strong></p>
+<table>
+  <tr><th>Table</th><th>Description</th></tr>
+  <tr><td>users</td><td>Comptes de connexion (email, mot de passe hashé, rôle)</td></tr>
+  <tr><td>patients</td><td>Fiches patients (nom, prénom, tél, adresse…)</td></tr>
+  <tr><td>medecins</td><td>Médecins (spécialité, horaires, lien user_id)</td></tr>
+  <tr><td>rendez_vous</td><td>RDV (patient + médecin + date + heure)</td></tr>
+  <tr><td>dossiers_medicaux</td><td>1 dossier par patient (allergies, antécédents, notes)</td></tr>
+  <tr><td>factures</td><td>Factures liées à un RDV (montant, état)</td></tr>
+  <tr><td>paiements</td><td>Paiements liés à une facture</td></tr>
+</table>
+
+<h3>Relations principales</h3>
+<div class="diagram">
+users ──(optionnel)──► medecins
+patients ──1:1──► dossiers_medicaux
+patients ──1:N──► rendez_vous ◄──N:1── medecins
+rendez_vous ──1:1──► factures ──1:N──► paiements
+patients ──1:N──► factures
+</div>
+
+<h2>5. Rôles et permissions</h2>
+<table>
+  <tr><th>Fonctionnalité</th><th>Admin</th><th>Secrétaire</th><th>Médecin</th></tr>
+  <tr><td>Patients (CRUD)</td><td>✅</td><td>✅</td><td>👁 Ses patients</td></tr>
+  <tr><td>Médecins</td><td>✅ CRUD</td><td>👁 Lecture</td><td>👁 Lecture</td></tr>
+  <tr><td>Rendez-vous</td><td>✅</td><td>✅</td><td>👁 Les siens</td></tr>
+  <tr><td>Dossier médical</td><td>✅</td><td>✅</td><td>✅ Ses patients</td></tr>
+  <tr><td>Factures + PDF</td><td>✅</td><td>✅</td><td>❌</td></tr>
+  <tr><td>Utilisateurs</td><td>✅</td><td>❌</td><td>❌</td></tr>
+</table>
+
+<div class="page-break"></div>
+
+<h2>6. Script de démo (5 minutes)</h2>
+
+<h3>Minute 0–1 — Introduction</h3>
+<div class="box">
+  <em>« Notre projet est une application web de gestion de clinique. React pour l'interface, Laravel pour l'API, MySQL pour les données. Trois rôles : admin, secrétaire, médecin. »</em>
+</div>
+<p>Montrer le schéma d'architecture (section 3).</p>
+
+<h3>Minute 1–2 — Connexion secrétaire</h3>
+<ol>
+  <li>Ouvrir <code>http://localhost:5173</code></li>
+  <li>Login : <code>secretaire@clinique.test</code> / <code>password</code></li>
+  <li>Montrer le <strong>Dashboard</strong> : RDV du jour, factures impayées, statistiques</li>
+</ol>
+<div class="box"><em>« Le dashboard agrège les données en temps réel depuis MySQL. »</em></div>
+
+<h3>Minute 2–3 — Patient + RDV + Dossier</h3>
+<ol>
+  <li><strong>Patients</strong> → créer ou montrer un patient</li>
+  <li><strong>Rendez-vous</strong> → créer un RDV</li>
+  <li><strong>Dossier médical</strong> → allergies, antécédents, notes</li>
+</ol>
+<div class="box"><em>« Chaque patient a un dossier auto-créé. Tout passe par l'API REST vers MySQL. »</em></div>
+
+<h3>Minute 3–4 — Facturation + PDF</h3>
+<ol>
+  <li><strong>Factures</strong> → créer facture pour le RDV</li>
+  <li>Enregistrer un <strong>paiement</strong></li>
+  <li>Montrer l'état : non payée → partiellement payée → payée</li>
+  <li>Cliquer <strong>PDF</strong> → télécharger la facture</li>
+</ol>
+
+<h3>Minute 4–5 — Sécurité des rôles</h3>
+<ol>
+  <li>Déconnexion → login <strong>médecin</strong> : <code>medecin@clinique.test</code></li>
+  <li>Montrer : seulement ses patients, pas d'accès Factures</li>
+  <li>(Optionnel) Login <strong>admin</strong> → Utilisateurs → Modifier un compte</li>
+</ol>
+<div class="box"><em>« La sécurité est appliquée côté backend ET frontend. »</em></div>
+
+<h2>7. Explication du code</h2>
+
+<h3>7.1 Routes React (App.jsx)</h3>
+<p>Chaque URL correspond à une page. Les routes protégées :</p>
+<ul>
+  <li><code>PrivateRoute</code> → utilisateur connecté obligatoire</li>
+  <li><code>FacturationRoute</code> → admin ou secrétaire seulement</li>
+  <li><code>AdminRoute</code> → administrateur seulement</li>
+</ul>
+
+<h3>7.2 Authentification (AuthContext.jsx)</h3>
+<pre>login(email, password)
+  → POST /api/login
+  → reçoit { token, user }
+  → stocke token dans localStorage
+  → toutes les requêtes envoient : Authorization: Bearer &lt;token&gt;</pre>
+
+<h3>7.3 Routes API (routes/api.php)</h3>
+<pre>POST   /api/login              (public)
+GET    /api/user               (token requis)
+GET    /api/patients           (CRUD patients)
+GET    /api/rendez-vous        (CRUD rendez-vous)
+GET    /api/factures           (CRUD factures)
+GET    /api/factures/{id}/pdf  (export PDF)
+POST   /api/paiements          (enregistrer paiement)
+GET    /api/dossiers/{patient} (dossier médical)
+GET    /api/users              (admin — gestion utilisateurs)</pre>
+
+<h3>7.4 Login backend (AuthController)</h3>
+<ol>
+  <li>Cherche l'utilisateur par email dans MySQL</li>
+  <li><code>Hash::check()</code> compare le mot de passe avec le hash bcrypt</li>
+  <li>Crée un token Sanctum</li>
+  <li>Renvoie token + infos utilisateur</li>
+</ol>
+<div class="box warn">
+  <strong>Mot de passe en base :</strong> stocké sous forme <code>$2y$12$...</code> (hash bcrypt). Jamais en clair. C'est normal dans phpMyAdmin.
+</div>
+
+<h3>7.5 Création patient (flux complet)</h3>
+<pre>React formulaire → POST /api/patients + token
+  → PatientController valide + vérifie rôle
+  → Patient::create() → INSERT MySQL
+  → Model Patient (booted) crée dossier médical automatiquement
+  → JSON renvoyé → React met à jour le tableau</pre>
+
+<h3>7.6 Sécurité dossiers (AuthorizesPatientAccess)</h3>
+<ul>
+  <li>Admin / secrétaire → tous les patients</li>
+  <li>Médecin → patients avec au moins un RDV chez lui</li>
+  <li>Les dossiers ne sont plus exposés dans GET /patients (correction sécurité)</li>
+</ul>
+
+<div class="page-break"></div>
+
+<h2>8. Flux métier : facturation</h2>
+<pre>1. Rendez-vous créé (patient + médecin + date)
+2. Facture créée pour ce RDV (1 seule facture par RDV)
+   → état initial : « non payée »
+3. Paiement(s) enregistré(s)
+4. refreshEtat() recalcule automatiquement :
+   - total payé = 0        → « non payée »
+   - 0 &lt; payé &lt; montant    → « partiellement payée »
+   - payé ≥ montant        → « payée »
+5. Export PDF via DomPDF (template Blade)</pre>
+
+<h2>9. Sécurité</h2>
+<table>
+  <tr><th>Mesure</th><th>Implémentation</th></tr>
+  <tr><td>Authentification</td><td>Laravel Sanctum — token Bearer</td></tr>
+  <tr><td>Mots de passe</td><td>Bcrypt (hash $2y$12$...)</td></tr>
+  <tr><td>Autorisation</td><td>Vérification rôle dans chaque Controller</td></tr>
+  <tr><td>Dossiers médicaux</td><td>Accès filtré par patient + rôle</td></tr>
+  <tr><td>Frontend</td><td>Routes gardées + masquage menu selon rôle</td></tr>
+  <tr><td>API</td><td>Toutes les routes métier protégées par auth:sanctum</td></tr>
+</table>
+
+<h2>10. Comptes de test</h2>
+<table>
+  <tr><th>Email</th><th>Mot de passe</th><th>Rôle</th></tr>
+  <tr><td>admin@clinique.test</td><td>password</td><td>Administrateur</td></tr>
+  <tr><td>secretaire@clinique.test</td><td>password</td><td>Secrétaire</td></tr>
+  <tr><td>medecin@clinique.test</td><td>password</td><td>Médecin (Dr. Tazi)</td></tr>
+</table>
+<p>Créés par <code>php artisan db:seed</code> dans la table <code>users</code> de MySQL.</p>
+
+<h2>11. Démarrage de l'application</h2>
+<pre># 1. Démarrer MySQL + Apache dans XAMPP
+
+# 2. Backend (terminal 1)
+cd pfe\clinique-backend
+php artisan serve
+
+# 3. Frontend (terminal 2)
+cd pfe
+npm run dev
+
+# URLs :
+#   App      → http://localhost:5173
+#   API      → http://localhost:8000/api
+#   phpMyAdmin → http://localhost/phpmyadmin (base : clinique)</pre>
+
+<h3>Configuration base (.env)</h3>
+<pre>DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=clinique
+DB_USERNAME=root
+DB_PASSWORD=</pre>
+
+<h2>12. Questions fréquentes du jury</h2>
+<table>
+  <tr><th>Question</th><th>Réponse</th></tr>
+  <tr><td>Pourquoi React + Laravel ?</td><td>React = UI réactive ; Laravel = API robuste, ORM, migrations, auth</td></tr>
+  <tr><td>Pourquoi MySQL ?</td><td>Données relationnelles, clés étrangères, phpMyAdmin pour visualiser</td></tr>
+  <tr><td>Comment authentifiez-vous ?</td><td>Sanctum : token après login, envoyé à chaque requête</td></tr>
+  <tr><td>Comment gérez les rôles ?</td><td>Colonne role + vérification Controller + guards React</td></tr>
+  <tr><td>Sécurité dossiers ?</td><td>Médecin = ses patients uniquement ; pas de fuite via /patients</td></tr>
+  <tr><td>PDF comment ?</td><td>DomPDF + template Blade côté serveur</td></tr>
+  <tr><td>SQLite ou MySQL ?</td><td>MySQL via XAMPP ; configurable dans .env</td></tr>
+  <tr><td>Que fait le seeder ?</td><td>Insère les 3 utilisateurs + données de démo</td></tr>
+</table>
+
+<h2>13. Limites et évolutions futures</h2>
+<p><strong>Limites actuelles (à mentionner honnêtement) :</strong></p>
+<ul>
+  <li>Pas de calendrier visuel (planning en tableau)</li>
+  <li>Pas de SMS / email de rappel RDV</li>
+  <li>Pas d'application mobile</li>
+  <li>Pas de portail patient</li>
+  <li>Pas de pagination (OK pour démo, limite en production)</li>
+</ul>
+<p><strong>Évolutions possibles :</strong> notifications, calendrier, app mobile, hébergement cloud, HTTPS.</p>
+
+<h2>14. Checklist avant soutenance</h2>
+<ul class="checklist">
+  <li>MySQL démarré dans XAMPP</li>
+  <li>Base <code>clinique</code> existe avec données (migrations + seed)</li>
+  <li><code>php artisan serve</code> en cours</li>
+  <li><code>npm run dev</code> en cours</li>
+  <li>Flux complet testé une fois (patient → RDV → facture → PDF)</li>
+  <li>Comptes de test notés sur une slide (pas affichés sur login en prod)</li>
+  <li>Schéma architecture prêt (PowerPoint)</li>
+  <li>Démo répétée en moins de 5 minutes</li>
+</ul>
+
+<footer>
+  Guide de révision — PFE Gestion Clinique — React · Laravel · MySQL
+</footer>
+
+</body>
+</html>

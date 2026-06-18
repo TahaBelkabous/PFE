@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import api from '../api/axios';
+import { useAuth } from '../context/AuthContext';
+import MedecinProfileBanner from '../components/MedecinProfileBanner';
 import Spinner from '../components/Spinner';
 import { formatDateTimeFr } from '../utils/format';
 
@@ -9,6 +11,7 @@ const rdvDateStr = (r) => {
 };
 
 const Planning = () => {
+  const { user } = useAuth();
   const [rdvs, setRdvs] = useState([]);
   const [medecins, setMedecins] = useState([]);
   const [filtremedecin, setFiltremedecin] = useState('');
@@ -51,7 +54,8 @@ const Planning = () => {
   return (
     <div className="page">
       <h2>Planning</h2>
-      
+
+      <MedecinProfileBanner user={user} />
 
       {error ? <div className="alert alert-error" role="alert">{error}</div> : null}
 

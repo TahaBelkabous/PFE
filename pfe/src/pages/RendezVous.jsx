@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
 import Spinner from '../components/Spinner';
+import MedecinProfileBanner from '../components/MedecinProfileBanner';
 import { formatDateTimeFr } from '../utils/format';
 import { canManagePlanning } from '../utils/roles';
 
@@ -136,7 +137,9 @@ const RendezVous = () => {
   return (
     <div className="page">
       <h2>Rendez-vous</h2>
-      
+
+      <MedecinProfileBanner user={user} />
+
       {error ? <div className="alert alert-error" role="alert">{error}</div> : null}
       {canEdit && (noPatients || noMedecins) ? (
         <div className="alert alert-error" role="status">

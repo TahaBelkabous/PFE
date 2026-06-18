@@ -3,8 +3,9 @@ import { Link } from 'react-router-dom';
 import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
 import Spinner from '../components/Spinner';
+import MedecinProfileBanner from '../components/MedecinProfileBanner';
 import { formatDateFr } from '../utils/format';
-import { canManagePatients } from '../utils/roles';
+import { canManagePatients, isMedecin } from '../utils/roles';
 
 const Patients = () => {
   const { user } = useAuth();
@@ -97,7 +98,8 @@ const Patients = () => {
   return (
     <div className="page">
       <h2>Patients</h2>
-      
+
+      <MedecinProfileBanner user={user} />
 
       {error ? <div className="alert alert-error" role="alert">{error}</div> : null}
 
@@ -151,7 +153,11 @@ const Patients = () => {
           </form>
         </div>
       ) : (
-        <p className="page__intro">Consultation des patients et accès au dossier médical.</p>
+        <p className="page__intro">
+          {isMedecin(role)
+            ? 'Patients avec lesquels vous avez eu au moins un rendez-vous. Accès au dossier médical uniquement pour ces patients.'
+            : 'Consultation des patients et accès au dossier médical.'}
+        </p>
       )}
 
       <div className="table-wrap">
